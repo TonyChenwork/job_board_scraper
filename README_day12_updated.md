@@ -29,6 +29,10 @@ https://weworkremotely.com/categories/remote-product-jobs
 * Convert relative job links into full URLs
 * Export results to CSV
 * Use function-based scraper structure
+* Add safe text extraction for optional fields
+* Add safe attribute extraction for links
+* Handle missing fields without stopping the scraper
+* Save failed item records to `failed_jobs.csv`
 
 ## Technologies
 
@@ -53,6 +57,7 @@ job_board_scraper/
 │
 ├── job_board_scraper.py
 ├── data.csv
+├── failed_jobs.csv
 └── README.md
 ```
 
@@ -161,8 +166,42 @@ This project focuses on:
 * Extracting multiple fields from each listing card
 * Saving structured data into CSV
 * Writing cleaner function-based scraper code
+* Adding safe helper functions for text and attribute extraction
+* Recording failed items into a separate CSV file
+* Improving scraper stability with item-level error handling
+
+## Stability Improvements
+
+The scraper includes helper functions for safer extraction:
+
+```python
+def get_text(item, selector):
+    if item.locator(selector).count() > 0:
+        return item.locator(selector).text_content().strip()
+    return ""
+```
+
+```python
+def get_attribute(item, selector, attr):
+    if item.locator(selector).count() > 0:
+        return item.locator(selector).get_attribute(attr) or ""
+    return ""
+```
+
+These helpers prevent the scraper from crashing when optional fields are missing.
+
+The scraper also records failed items in `failed_jobs.csv` instead of stopping the entire program.
 
 ## Version History
+
+### v1.1
+
+* Added `get_text()` helper for safer text extraction
+* Added `get_attribute()` helper for safer link extraction
+* Added item-level `try/except` handling inside `scrape_jobs()`
+* Added `failed_jobs.csv` for failed item records
+* Refactored CSV saving with `writer.writerows()`
+* Improved scraper stability when fields are missing
 
 ### v1.0
 
@@ -181,3 +220,6 @@ The main goal is not to scrape every possible field, but to practice a common co
 ```text
 Job listing page → Filter unwanted items → Extract structured data → Export CSV
 ```
+
+
+Day 12 focused on stability: the scraper now handles missing fields more safely and records failed items without stopping the whole run.
